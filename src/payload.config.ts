@@ -28,6 +28,15 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const databaseUrl = process.env.CMS_DATABASE_URL || ''
 
+// Local Postgres usually has no SSL support; any other host must use SSL
+function isLocalDatabase(value: string): boolean {
+  try {
+    return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(value).hostname)
+  } catch {
+    return false
+  }
+}
+
 function maskDatabaseUrl(value: string): string {
   if (!value) return '<empty>'
 
@@ -86,11 +95,13 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: databaseUrl,
-      ssl: {
-        ca: process.env.DB_SSL_CA,
-        // Env vars are strings; pg expects a boolean here
-        rejectUnauthorized: process.env.DB_SSL_FLAG !== 'false',
-      },
+      ssl: isLocalDatabase(databaseUrl)
+        ? false
+        : {
+            ca: process.env.DB_SSL_CA,
+            // Env vars are strings; pg expects a boolean here
+            rejectUnauthorized: process.env.DB_SSL_FLAG !== 'false',
+          },
     },
     push: false,
   }),
