@@ -20,7 +20,7 @@ export default function ContentWithMediaBlock({ sectionHeading, sectionDescripti
   return (
     <section className="py-16 px-6">
       <div className="max-w-6xl mx-auto">
-        <SectionHeading heading={sectionHeading} description={sectionDescription} alignment={headingAlignment} />
+        <SectionHeading heading={sectionHeading} description={sectionDescription} alignment={headingAlignment} wide />
         <div className={`flex flex-col ${isLeft ? 'lg:flex-row-reverse' : 'lg:flex-row'} gap-12 items-center`}>
           <div className="flex-1">
             <div className="prose prose-invert prose-lg max-w-none">
